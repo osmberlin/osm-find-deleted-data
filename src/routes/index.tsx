@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { hashKey, useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { searchSchema, type AppSearch } from '../search-schema'
 import { type Bbox, isValidBbox } from '../lib/bbox'
 import {
@@ -55,18 +55,12 @@ function HomePage() {
 
   // The query that has been *applied* (submitted). Editing inputs does not change
   // this, so we never refetch on keystroke — only on an explicit submit.
-  const [applied, setApplied] = useState<OhsomeQuery | null>(null)
-
-  // Auto-run a shared link once, if it arrives with a complete, valid query.
-  const didAutoRun = useRef(false)
-  useEffect(() => {
-    if (didAutoRun.current) return
-    didAutoRun.current = true
+  // A shared link that arrives with a complete, valid query is applied once on mount
+  // (lazy initial state, so no setState inside an effect).
+  const [applied, setApplied] = useState<OhsomeQuery | null>(() => {
     const q = toOhsomeQuery(search)
-    if (q && OHSOME_API_KEY) setApplied(q)
-    // run-once on mount
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    return q && OHSOME_API_KEY ? q : null
+  })
 
   const contributions = useQuery({
     queryKey: ['contributions', applied],
